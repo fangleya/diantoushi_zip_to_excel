@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(E:/anaconda3/envs/env_python312/python.exe -c ' *)",
+      "Bash(\"E:/anaconda3/envs/env_python312/python.exe\" -c \"import py_compile; py_compile.compile\\('e:/Project/diantoushi_zip_to_excel/processor.py', doraise=True\\); print\\('Syntax OK'\\)\")",
+      "Bash(\"E:/anaconda3/envs/env_python312/python.exe\" -m pip install pyinstaller)",
+      "Bash(\"E:/anaconda3/envs/env_python312/python.exe\" build.py)",
+      "Bash(\"E:/anaconda3/envs/env_python312/python.exe\" -m pip install pyarmor)",
+      "Bash(\"E:/anaconda3/envs/env_python312/python.exe\" -m pyarmor gen --help)",
+      "Bash(\"E:/anaconda3/envs/env_python312/Scripts/pyarmor.exe\" gen *)"
+    ]
+  }
+}
