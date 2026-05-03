@@ -10,12 +10,28 @@ from openpyxl.utils import get_column_letter
 from PIL import Image as PilImage
 
 TEMPLATE_COLUMNS = [
-    "店铺名称", "商品ID", "订单号", "关闭订单", "评价状态",
-    "初评时间", "SKU", "初评",
-    "评价图1", "评价图2", "评价图3", "评价图4", "评价图5",
-    "追评时间", "追评",
-    "追评图1", "追评图2", "追评图3", "追评图4", "追评图5",
+    "店铺名称",
+    "商品ID",
+    "订单号",
+    "关闭订单",
+    "评价状态",
+    "初评时间",
+    "SKU",
+    "初评",
+    "评价图1",
+    "评价图2",
+    "评价图3",
+    "评价图4",
+    "评价图5",
+    "追评时间",
+    "追评",
+    "追评图1",
+    "追评图2",
+    "追评图3",
+    "追评图4",
+    "追评图5",
 ]
+
 
 def parse_filename(filename: str) -> dict | None:
     """
@@ -124,9 +140,7 @@ def load_image_keep_quality(image_data: bytes) -> tuple[io.BytesIO, int, int] | 
         return None
 
 
-def process_archives(
-    archive_paths: list[str], output_dir: str, log_callback, template_path: str | Path
-):
+def process_archives(archive_paths: list[str], output_dir: str, log_callback, template_path: str | Path):
     """
     Main processing function. Runs in a background thread.
     log_callback(str) is called for logging.
@@ -208,7 +222,7 @@ def _read_zip(arch_path: Path, log_callback) -> dict[str, bytes]:
 def _read_rar(arch_path: Path, log_callback) -> dict[str, bytes]:
     """Read rar archive."""
     try:
-        import rarfile
+        import rarfile  # type: ignore
     except ImportError:
         log_callback("  [错误] 请安装 rarfile: pip install rarfile")
         return {}
@@ -300,9 +314,7 @@ def _build_row_data(entries: dict[str, bytes], log_callback) -> dict[int, dict]:
     return row_data
 
 
-def _generate_excel(
-    row_data: dict[int, dict], output_path: Path, template_path: Path, log_callback
-):
+def _generate_excel(row_data: dict[int, dict], output_path: Path, template_path: Path, log_callback):
     """Generate Excel from row data using template format."""
     # Load template
     wb = openpyxl.load_workbook(template_path)
@@ -312,13 +324,13 @@ def _generate_excel(
     header_styles = {}
     col_widths = {}
     for col in range(1, 21):
-        cell = ws.cell(row=1, column=col)
+        cell = ws.cell(row=1, column=col)  # type: ignore
         header_styles[col] = {
             "font": cell.font.copy() if cell.font else None,
             "alignment": cell.alignment.copy() if cell.alignment else None,
             "fill": cell.fill.copy() if cell.fill else None,
         }
-        col_widths[col] = ws.column_dimensions[get_column_letter(col)].width
+        col_widths[col] = ws.column_dimensions[get_column_letter(col)].width  # type: ignore
 
     # Create new workbook
     new_wb = openpyxl.Workbook()
@@ -326,7 +338,7 @@ def _generate_excel(
 
     # Write header row
     for col_idx in range(1, 21):
-        cell = new_ws.cell(row=1, column=col_idx, value=TEMPLATE_COLUMNS[col_idx - 1])
+        cell = new_ws.cell(row=1, column=col_idx, value=TEMPLATE_COLUMNS[col_idx - 1])  # type: ignore
         style = header_styles.get(col_idx, {})
         if style.get("font"):
             cell.font = style["font"]
@@ -337,12 +349,12 @@ def _generate_excel(
 
     # Set column widths from template
     for col_idx, width in col_widths.items():
-        new_ws.column_dimensions[get_column_letter(col_idx)].width = max(width or 12, 12)
+        new_ws.column_dimensions[get_column_letter(col_idx)].width = max(width or 12, 12)  # type: ignore
 
     # Find max row number
     max_row = max(row_data.keys()) if row_data else 0
 
-    PORTRAIT_MAX = 120   # portrait (h>w): scale to height ≤ this
+    PORTRAIT_MAX = 120  # portrait (h>w): scale to height ≤ this
     LANDSCAPE_MAX = 120  # landscape (w>=h): scale to width ≤ this
     PX_TO_COL_WIDTH = 7  # approximate: 1 column-width-char ≈ 7px
 
@@ -355,14 +367,14 @@ def _generate_excel(
         excel_row = row_num + 1  # row 1 is header
         data = row_data.get(row_num, {})
 
-        new_ws.row_dimensions[excel_row].height = 18
+        new_ws.row_dimensions[excel_row].height = 18  # type: ignore
 
         for col_idx in range(1, 21):
             value = data.get(col_idx)
             if value is None:
                 continue
 
-            cell = new_ws.cell(row=excel_row, column=col_idx)
+            cell = new_ws.cell(row=excel_row, column=col_idx)  # type: ignore
 
             if isinstance(value, tuple) and len(value) == 3:
                 buf, orig_w, orig_h = value
@@ -382,30 +394,28 @@ def _generate_excel(
 
                 col_letter = get_column_letter(col_idx)
                 xl_img.anchor = f"{col_letter}{excel_row}"
-                new_ws.add_image(xl_img)
+                new_ws.add_image(xl_img)  # type: ignore
 
                 # Center-align cell
                 cell.alignment = Alignment(horizontal="center", vertical="center")
 
                 # Row height to fit image
                 row_h_pt = display_h * 0.75
-                current_h = new_ws.row_dimensions[excel_row].height or 18
-                new_ws.row_dimensions[excel_row].height = max(current_h, row_h_pt)
+                current_h = new_ws.row_dimensions[excel_row].height or 18  # type: ignore
+                new_ws.row_dimensions[excel_row].height = max(current_h, row_h_pt)  # type: ignore
 
                 # Track max display width per column
-                col_max_img_width[col_idx] = max(
-                    col_max_img_width.get(col_idx, 0), display_w
-                )
+                col_max_img_width[col_idx] = max(col_max_img_width.get(col_idx, 0), display_w)
             else:
-                cell.value = str(value)
+                cell.value = str(value)  # type: ignore
                 cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
     # Adjust column widths so images fit with a small margin
     for col_idx, max_img_w in col_max_img_width.items():
         col_letter = get_column_letter(col_idx)
         col_char_w = max_img_w / PX_TO_COL_WIDTH + 2  # +2 char margin
-        current_w = new_ws.column_dimensions[col_letter].width or 12
-        new_ws.column_dimensions[col_letter].width = max(current_w, col_char_w)
+        current_w = new_ws.column_dimensions[col_letter].width or 12  # type: ignore
+        new_ws.column_dimensions[col_letter].width = max(current_w, col_char_w)  # type: ignore
 
     # Save
     new_wb.save(str(output_path))

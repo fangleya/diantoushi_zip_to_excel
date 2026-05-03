@@ -27,8 +27,8 @@ class DropListView(QListView):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAcceptDrops(True)
-        self.setDragDropMode(QListView.InternalMove)
-        self.setSelectionMode(QListView.ExtendedSelection)
+        self.setDragDropMode(QListView.DragDropMode.InternalMove)
+        self.setSelectionMode(QListView.SelectionMode.ExtendedSelection)
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls():
@@ -59,7 +59,7 @@ class DropListView(QListView):
         event.ignore()
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Delete:
+        if event.key() == Qt.Key.Key_Delete:
             self._remove_selected()
         else:
             super().keyPressEvent(event)
