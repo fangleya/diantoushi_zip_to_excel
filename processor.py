@@ -349,7 +349,7 @@ def _generate_excel(row_data: dict[int, dict], output_path: Path, template_path:
             cell.fill = style["fill"]
 
     # Freeze header row
-    new_ws.freeze_panes = "A2"
+    new_ws.freeze_panes = "A2"  # type: ignore
     # Set column widths from template
     for col_idx, width in col_widths.items():
         new_ws.column_dimensions[get_column_letter(col_idx)].width = max(width or 12, 12)  # type: ignore
