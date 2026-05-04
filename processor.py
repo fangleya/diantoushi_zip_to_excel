@@ -5,6 +5,7 @@ import zipfile
 from pathlib import Path
 
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.drawing.image import Image as XlImage
 from openpyxl.utils import get_column_letter
 from PIL import Image as PilImage
@@ -347,6 +348,8 @@ def _generate_excel(row_data: dict[int, dict], output_path: Path, template_path:
         if style.get("fill"):
             cell.fill = style["fill"]
 
+    # Freeze header row
+    new_ws.freeze_panes = "A2"
     # Set column widths from template
     for col_idx, width in col_widths.items():
         new_ws.column_dimensions[get_column_letter(col_idx)].width = max(width or 12, 12)  # type: ignore
@@ -407,7 +410,9 @@ def _generate_excel(row_data: dict[int, dict], output_path: Path, template_path:
                 # Track max display width per column
                 col_max_img_width[col_idx] = max(col_max_img_width.get(col_idx, 0), display_w)
             else:
-                cell.value = str(value)  # type: ignore
+                text = str(value)
+                text = ILLEGAL_CHARACTERS_RE.sub("", text)
+                cell.value = text  # type: ignore
                 cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
     # Adjust column widths so images fit with a small margin
